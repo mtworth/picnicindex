@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Outer Sunset Picnic Index</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink:   #000000;
+    --mute:  #6b6b6b;
+    --line:  #000000;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --paper: #000000;
+      --ink:   #ffffff;
+      --mute:  #999999;
+      --line:  #ffffff;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #000000;
+    --ink:   #ffffff;
+    --mute:  #999999;
+    --line:  #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 40px 18px 100px;
+  }
+  main { width: 100%; max-width: 640px; }
+
+  svg { display: block; }
+  .stroke { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  header {
+    text-align: center;
+    margin-bottom: 8px;
+    border-bottom: 3px solid var(--line);
+    padding-bottom: 24px;
+  }
+  header .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  header h1 {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  header .tagline {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 10px 0 0;
+  }
+
+  .step {
+    padding: 36px 0 8px;
+  }
+  .step-head {
+    margin-bottom: 20px;
+  }
+  .step-head h2 {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0;
+  }
+
+  /* hero */
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 3px solid var(--line);
+    padding: 28px 20px 24px;
+  }
+  .hero-figure {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 28px;
+  }
+  .score-num {
+    font-size: 96px;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin: 8px 0 0;
+  }
+  .score-num sup {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--mute);
+    margin-left: 4px;
+  }
+  .verdict-label {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border: 3px solid var(--line);
+  }
+  .blurb {
+    margin: 18px 0 0;
+    font-size: 15px;
+    color: var(--mute);
+    text-align: center;
+    max-width: 40ch;
+  }
+
+  /* parts grid */
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 3px solid var(--line);
+  }
+  .part {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 8px;
+    border-left: 3px solid var(--line);
+  }
+  .part:first-child { border-left: none; }
+  .part .icon { height: 44px; display: flex; align-items: flex-end; }
+  .part-label {
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .part-value {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* week strip */
+  .week-list { border: 3px solid var(--line); }
+  .day-row {
+    display: grid;
+    grid-template-columns: 34px 84px 1fr 40px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-top: 3px solid var(--line);
+  }
+  .day-row:first-child { border-top: none; }
+  .day-name { font-weight: 800; font-size: 14px; text-transform: uppercase; }
+  .day-name .date { display: block; font-weight: 400; color: var(--mute); font-size: 11px; text-transform: none; margin-top: 1px; }
+  .day-meta { font-size: 12px; color: var(--mute); }
+  .day-temp { font-size: 15px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .day-figure { display: flex; align-items: center; justify-content: center; }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  footer a { color: inherit; }
+  footer .fine { margin-top: 6px; text-transform: none; letter-spacing: normal; }
+
+  .state-msg {
+    text-align: center;
+    color: var(--mute);
+    font-size: 14px;
+    padding: 60px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  @media (max-width: 420px) {
+    .day-row { grid-template-columns: 30px 66px 1fr 34px; gap: 8px; padding: 12px 10px; }
+    .score-num { font-size: 76px; }
+    .hero-figure { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Outer Sunset &middot; San Francisco</p>
+    <h1>Picnic Index</h1>
+    <p class="tagline">Temp, wind &amp; cloud cover, boiled down to one number</p>
+  </header>
+
+  <div id="app">
+    <p class="state-msg">Checking the fog&hellip;</p>
+  </div>
+</main>
+
+<script>
+const LAT = 37.7599, LON = -122.5015;
+const TZ = "America/Los_Angeles";
+const WINDOW_START = 11, WINDOW_END = 17;
+
+function tempScore(f) {
+  const peakLo = 65, peakHi = 72;
+  if (f >= peakLo && f <= peakHi) return 100;
+  const dist = f < peakLo ? peakLo - f : f - peakHi;
+  const span = f < peakLo ? peakLo - 48 : 90 - peakHi;
+  return Math.max(0, 100 - (dist / span) * 100);
+}
+function windScore(mph) {
+  if (mph <= 6) return 100;
+  if (mph >= 25) return 0;
+  return 100 - ((mph - 6) / (25 - 6)) * 100;
+}
+function cloudScore(pct) { return Math.max(45, 100 - pct * 0.55); }
+function blend(f, mph, pct) {
+  return Math.round(tempScore(f) * 0.45 + windScore(mph) * 0.35 + cloudScore(pct) * 0.20);
+}
+function band(score) {
+  if (score >= 70) return "good";
+  if (score >= 42) return "mild";
+  return "bad";
+}
+function verdict(score) {
+  const b = band(score);
+  if (b === "good") return "Great picnic weather";
+  if (b === "mild") return "Bit cold — bundle up";
+  return "Not picnic weather";
+}
+function blurbFor(score, mph, pct) {
+  const b = band(score), windy = mph >= 15, foggy = pct >= 70;
+  if (b === "good") return "Mild, calm, and clear enough. Go.";
+  if (b === "mild") return foggy
+    ? "Overcast but calm — totally picnic-able with a sweater."
+    : "Comfortable, maybe a little breeze. Bring a light layer.";
+  return windy ? "Too much wind for a blanket to survive." : "Cold and grim — better as a couch day.";
+}
+function avg(arr) { return arr.reduce((a, b) => a + b, 0) / arr.length; }
+function localPartsFromISO(iso) {
+  const [datePart, timePart] = iso.split("T");
+  return { date: datePart, hour: parseInt(timePart.slice(0, 2), 10) };
+}
+function dayLabel(dateStr, idx) {
+  if (idx === 0) return "Today";
+  if (idx === 1) return "Tmrw";
+  const d = new Date(dateStr + "T12:00:00");
+  return d.toLocaleDateString("en-US", { weekday: "short" });
+}
+function dateLabel(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// ---- icons (bold line-art, IKEA-instruction style) ----
+function iconThermometer() {
+  return `<svg class="icon" width="26" height="44" viewBox="0 0 26 44">
+    <path class="stroke" d="M13 4 v22" />
+    <circle class="stroke" cx="13" cy="33" r="8" />
+    <path class="stroke" d="M13 8 v20" stroke-width="6" stroke-linecap="round" />
+    <circle cx="13" cy="33" r="5" fill="var(--ink)" />
+  </svg>`;
+}
+function iconWind() {
+  return `<svg class="icon" width="52" height="40" viewBox="0 0 52 40">
+    <path class="stroke" d="M4 12 H36 a6 6 0 1 0 -6 -8" />
+    <path class="stroke" d="M4 22 H44 a6 6 0 1 1 -6 8" />
+    <path class="stroke" d="M4 32 H28" />
+  </svg>`;
+}
+function iconCloud() {
+  return `<svg class="icon" width="50" height="34" viewBox="0 0 50 34">
+    <path class="stroke" d="M14 28 a9 9 0 0 1 -2 -17.8 12 12 0 0 1 23 -4.2 10 10 0 0 1 -1 22 z" />
+  </svg>`;
+}
+// little line-art figures, mood by band
+function personSVG(b, size) {
+  const parts = {
+    good: `
+      <circle class="stroke" cx="30" cy="17" r="12" stroke-width="4" />
+      <circle cx="25" cy="15" r="2" fill="var(--ink)" />
+      <circle cx="35" cy="15" r="2" fill="var(--ink)" />
+      <path class="stroke" d="M23 20 Q30 30 37 20" stroke-width="3" />
+      <path class="stroke" d="M30 29 Q28 44 30 58" stroke-width="4" />
+      <path class="stroke" d="M29 31 Q16 22 6 6" stroke-width="4" />
+      <path class="stroke" d="M31 31 Q44 22 54 6" stroke-width="4" />
+      <path class="stroke" d="M30 58 Q20 70 13 82" stroke-width="4" />
+      <path class="stroke" d="M30 58 Q40 70 47 82" stroke-width="4" />`,
+    mild: `
+      <circle class="stroke" cx="30" cy="17" r="12" stroke-width="4" />
+      <circle cx="25" cy="15" r="2" fill="var(--ink)" />
+      <circle cx="35" cy="15" r="2" fill="var(--ink)" />
+      <path class="stroke" d="M25 22 l1.6 -2 l1.6 2 l1.6 -2 l1.6 2 l1.6 -2" stroke-width="2.4" />
+      <path class="stroke" d="M30 29 Q29 44 30 60" stroke-width="4" />
+      <path class="stroke" d="M16 32 Q4 42 32 40" stroke-width="4" />
+      <path class="stroke" d="M44 32 Q56 42 28 40" stroke-width="4" />
+      <path class="stroke" d="M30 60 Q25 71 25 82" stroke-width="4" />
+      <path class="stroke" d="M30 60 Q35 71 35 82" stroke-width="4" />
+      <path class="stroke" d="M0 52 q3 -7 6 0 q3 7 6 0" stroke-width="2.4" />
+      <path class="stroke" d="M48 52 q3 -7 6 0 q3 7 6 0" stroke-width="2.4" />`,
+    bad: `
+      <circle class="stroke" cx="30" cy="20" r="12" stroke-width="4" />
+      <path class="stroke" d="M19 12 L26 16" stroke-width="3" />
+      <path class="stroke" d="M41 12 L34 16" stroke-width="3" />
+      <circle cx="25" cy="19" r="2" fill="var(--ink)" />
+      <circle cx="35" cy="19" r="2" fill="var(--ink)" />
+      <path class="stroke" d="M24 28 Q30 22 36 28" stroke-width="3" />
+      <path class="stroke" d="M29 32 Q21 46 25 62" stroke-width="4" />
+      <path class="stroke" d="M20 36 Q11 48 12 60" stroke-width="4" />
+      <path class="stroke" d="M38 36 Q47 48 46 60" stroke-width="4" />
+      <path class="stroke" d="M25 62 Q18 72 16 82" stroke-width="4" />
+      <path class="stroke" d="M25 62 Q30 72 33 82" stroke-width="4" />
+      <path class="stroke" d="M1 24 L11 19" stroke-width="3" />
+      <path class="stroke" d="M1 33 L11 28" stroke-width="3" />`
+  };
+  return `<svg width="${size}" height="${size * 1.4}" viewBox="0 0 60 84">${parts[b]}</svg>`;
+}
+
+// gauge: semicircle 180deg, needle by score
+function gaugeSVG(score) {
+  const cx = 130, cy = 120, r = 100;
+  const angle = -180 + (score / 100) * 180; // -180 (left) to 0 (right)
+  const rad = (angle * Math.PI) / 180;
+  const nx = cx + r * 0.82 * Math.cos(rad);
+  const ny = cy + r * 0.82 * Math.sin(rad);
+  const ticks = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = (-180 + i * 18) * Math.PI / 180;
+    const major = i % 5 === 0;
+    const rOuter = r;
+    const rInner = major ? r - 14 : r - 8;
+    const x1 = cx + rOuter * Math.cos(a), y1 = cy + rOuter * Math.sin(a);
+    const x2 = cx + rInner * Math.cos(a), y2 = cy + rInner * Math.sin(a);
+    ticks.push(`<line class="stroke" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${major ? 3 : 2}" />`);
+  }
+  return `<svg width="260" height="140" viewBox="0 0 260 140">
+    <path class="stroke" d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" />
+    ${ticks.join("")}
+    <line class="stroke" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke-width="4" />
+    <circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)" />
+  </svg>`;
+}
+
+async function load() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+    `&timezone=${encodeURIComponent(TZ)}&temperature_unit=fahrenheit&wind_speed_unit=mph` +
+    `&current=temperature_2m,wind_speed_10m,cloud_cover` +
+    `&hourly=temperature_2m,wind_speed_10m,cloud_cover&forecast_days=7`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("weather fetch failed");
+  const data = await res.json();
+
+  const byDate = {};
+  data.hourly.time.forEach((iso, i) => {
+    const { date, hour } = localPartsFromISO(iso);
+    if (hour < WINDOW_START || hour > WINDOW_END) return;
+    (byDate[date] ||= { t: [], w: [], c: [] });
+    byDate[date].t.push(data.hourly.temperature_2m[i]);
+    byDate[date].w.push(data.hourly.wind_speed_10m[i]);
+    byDate[date].c.push(data.hourly.cloud_cover[i]);
+  });
+
+  const days = Object.keys(byDate).sort().slice(0, 7).map((date, idx) => {
+    const g = byDate[date];
+    const t = avg(g.t), w = avg(g.w), c = avg(g.c);
+    const score = blend(t, w, c);
+    return { date, idx, t, w, c, score, band: band(score) };
+  });
+
+  const cur = data.current;
+  const curScore = blend(cur.temperature_2m, cur.wind_speed_10m, cur.cloud_cover);
+  render(cur, curScore, days);
+}
+
+function render(cur, curScore, days) {
+  const app = document.getElementById("app");
+
+  const curBand = band(curScore);
+
+  const hero = `
+    <section class="step">
+      <div class="gauge-wrap">
+        ${gaugeSVG(curScore)}
+        <div class="hero-figure">
+          ${personSVG(curBand, 76)}
+          <p class="score-num">${curScore}<sup>/100</sup></p>
+        </div>
+        <p class="verdict-label">${verdict(curScore)}</p>
+        <p class="blurb">${blurbFor(curScore, cur.wind_speed_10m, cur.cloud_cover)}</p>
+      </div>
+    </section>`;
+
+  const parts = `
+    <section class="step">
+      <div class="step-head"><h2>Readings</h2></div>
+      <div class="parts-grid">
+        <div class="part">${iconThermometer()}<p class="part-label">Temp</p><p class="part-value">${Math.round(cur.temperature_2m)}&deg;F</p></div>
+        <div class="part">${iconWind()}<p class="part-label">Wind</p><p class="part-value">${Math.round(cur.wind_speed_10m)} mph</p></div>
+        <div class="part">${iconCloud()}<p class="part-label">Cloud</p><p class="part-value">${Math.round(cur.cloud_cover)}%</p></div>
+      </div>
+    </section>`;
+
+  const rows = days.map(d => `
+    <div class="day-row">
+      <div class="day-figure">${personSVG(d.band, 24)}</div>
+      <div class="day-name">${dayLabel(d.date, d.idx)}<span class="date">${dateLabel(d.date)}</span></div>
+      <div class="day-meta">${Math.round(d.w)} mph &middot; ${Math.round(d.c)}% cloud</div>
+      <div class="day-temp">${Math.round(d.t)}&deg;</div>
+    </div>`).join("");
+
+  const week = `
+    <section class="step">
+      <div class="step-head"><h2>7&#8209;Day Forecast</h2></div>
+      <div class="week-list">${rows}</div>
+    </section>`;
+
+  app.innerHTML = `
+    ${hero}
+    ${parts}
+    ${week}
+    <footer>
+      Data from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open&#8209;Meteo</a>.
+    </footer>
+  `;
+}
+
+load().catch(() => {
+  document.getElementById("app").innerHTML =
+    '<p class="state-msg">Couldn\'t reach the weather service.<br/>Reload to try again.</p>';
+});
+</script>
+</body>
+</html>
